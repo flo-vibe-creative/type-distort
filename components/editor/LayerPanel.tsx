@@ -7,15 +7,23 @@ import { useEditorStore } from '@/store/editorStore'
 
 function LayerKindIcon({ layer }: { layer: Layer }) {
   const isVector = layer.source.kind === 'vector'
+  const isText = layer.source.kind === 'vector' && !!layer.source.text
+  const label = isText ? '텍스트' : isVector ? '벡터' : '그림'
   return (
     <span
-      title={isVector ? '벡터 — SVG로 저장할 수 있습니다' : '이미지 — SVG로 저장하면 그림으로 들어갑니다'}
+      title={
+        isText
+          ? '텍스트 — 오른쪽 패널에서 글자를 고칠 수 있고, SVG로 저장할 수 있습니다'
+          : isVector
+            ? '벡터 — SVG로 저장할 수 있습니다'
+            : '이미지 — SVG로 저장하면 그림으로 들어갑니다'
+      }
       className={`flex h-5 shrink-0 items-center justify-center whitespace-nowrap rounded px-1.5 ${
         isVector ? 'bg-blue-50 text-blue-800' : 'bg-surface-primary text-fg-secondary'
       }`}
     >
       <Text variant="caption10" as="span">
-        {isVector ? '벡터' : '그림'}
+        {label}
       </Text>
     </span>
   )

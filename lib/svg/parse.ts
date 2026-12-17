@@ -8,6 +8,11 @@ export interface VectorShape {
   fill: string
   fillRule: 'nonzero' | 'evenodd'
   opacity: number
+  /**
+   * 몇 번째 글자인지 (왼쪽부터 0). 툴 안에서 입력한 글자처럼 확실히 알 때만 채운다.
+   * 없으면 자간 계산이 모양이 겹치는지로 글자를 추측한다.
+   */
+  glyph?: number
 }
 
 export interface ParsedSvg {

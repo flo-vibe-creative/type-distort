@@ -6,11 +6,13 @@ import type {
   EditorDocument,
   Layer,
   LayerTransform,
+  TextSpec,
 } from '@/lib/document/types'
 import { sourceSize } from '@/lib/document/types'
 import { contentBounds } from '@/lib/render/canvasBounds'
 import { createWarp, type WarpState } from '@/lib/warp/registry'
-import { duplicateLayer } from '@/lib/document/createLayer'
+import { duplicateLayer, textLayerName } from '@/lib/document/createLayer'
+import type { TextOutline } from '@/lib/text/outline'
 import { createWarpEffect, type WarpEffect } from '@/lib/warp/stack'
 import type { WarpType } from '@/lib/warp/types'
 
@@ -128,6 +130,8 @@ interface EditorState {
   setCanvasImageFit: (fit: CanvasImageFit) => void
   setCanvasImagePosition: (position: { x: number; y: number }) => void
   setLayerFill: (id: string, fill: string | null) => void
+  /** 글자 레이어의 글자·폰트·굵기를 바꾸고, 새로 만든 윤곽선으로 갈아끼운다 */
+  setLayerText: (id: string, text: TextSpec, outline: TextOutline) => void
   /** 보이는 레이어 전체에 맞춰 캔버스를 자른다 */
   fitCanvasToContent: (padding?: number) => void
   setZoom: (zoom: number) => void
@@ -568,6 +572,26 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         state,
         { ...state.document, canvas: { ...state.document.canvas, imagePosition } },
         'canvas:imagePosition'
+      )
+    ),
+
+  setLayerText: (id, text, outline) =>
+    set((state) =>
+      mapLayer(
+        state,
+        id,
+        (layer) => {
+          if (layer.source.kind !== 'vector') return layer
+          // 이름을 따로 고치지 않았다면 입력한 글자를 따라간다
+          const followsText =
+            !layer.source.text || layer.name === textLayerName(layer.source.text.content)
+          return {
+            ...layer,
+            name: followsText ? textLayerName(text.content) : layer.name,
+            source: { kind: 'vector', shapes: outline.shapes, bounds: outline.bounds, text },
+          }
+        },
+        `text:${id}`
       )
     ),
 

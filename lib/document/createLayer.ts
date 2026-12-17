@@ -1,5 +1,6 @@
 import { boundsOfCommands, mergeBounds, type Bounds } from '@/lib/geometry/bbox'
-import type { Layer } from '@/lib/document/types'
+import type { Layer, TextSpec } from '@/lib/document/types'
+import type { TextOutline } from '@/lib/text/outline'
 import type { RasterSource } from '@/lib/raster/loadImage'
 import type { ParsedSvg } from '@/lib/svg/parse'
 import { createWarpEffect, nextWarpEffectId } from '@/lib/warp/stack'
@@ -87,4 +88,24 @@ export function createRasterLayer(image: RasterSource, fileName: string): Layer 
     letterSpacing: 0,
     fillOverride: null,
   }
+}
+
+/** 직접 입력한 글자로 레이어를 만든다. 레이어 이름은 입력한 글자를 따른다. */
+export function createTextLayer(text: TextSpec, outline: TextOutline): Layer {
+  return {
+    id: nextId(),
+    name: textLayerName(text.content),
+    visible: true,
+    locked: false,
+    source: { kind: 'vector', shapes: outline.shapes, bounds: outline.bounds, text },
+    transform: { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0 },
+    warps: [createWarpEffect('arc')],
+    letterSpacing: 0,
+    fillOverride: null,
+  }
+}
+
+/** 글자 레이어의 이름 — 비어 있으면 '텍스트' */
+export function textLayerName(content: string): string {
+  return content.trim() || '텍스트'
 }

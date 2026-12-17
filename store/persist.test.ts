@@ -187,3 +187,42 @@ describe('효과 목록 저장', () => {
     expect(typeof warps[0].id).toBe('string')
   })
 })
+
+describe('글자 레이어 저장', () => {
+  it('직접 입력한 글자·폰트·굵기를 저장했다가 그대로 되살린다', () => {
+    const layer = vectorLayer()
+    if (layer.source.kind !== 'vector') throw new Error('vector expected')
+    layer.source.text = { content: 'TYPE', family: 'godskin', weight: 900 }
+    const document: EditorDocument = {
+      canvas: deserializeDocument(serializeDocument({ canvas: emptyCanvas(), layers: [] }), {})!.canvas,
+      layers: [layer],
+    }
+    const restored = deserializeDocument(JSON.parse(JSON.stringify(serializeDocument(document))), {})
+    const source = restored!.layers[0].source
+    expect(source.kind === 'vector' && source.text).toEqual({
+      content: 'TYPE',
+      family: 'godskin',
+      weight: 900,
+    })
+  })
+
+  it('알 수 없는 폰트의 글자 정보는 버리고 일반 벡터 레이어로 되살린다', () => {
+    const stored = serializeDocument({ canvas: emptyCanvas(), layers: [vectorLayer()] })
+    ;(stored.layers[0].source as { text?: unknown }).text = { content: 'A', family: 'comic', weight: 400 }
+    const restored = deserializeDocument(stored, {})
+    const source = restored!.layers[0].source
+    expect(source.kind === 'vector' && source.text).toBeUndefined()
+  })
+})
+
+function emptyCanvas(): EditorDocument['canvas'] {
+  return {
+    width: 100,
+    height: 100,
+    background: '#ffffff',
+    image: null,
+    imageFit: 'cover',
+    imagePosition: { x: 0.5, y: 0.5 },
+    backgroundHidden: false,
+  }
+}

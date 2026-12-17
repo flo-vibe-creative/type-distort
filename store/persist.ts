@@ -4,7 +4,9 @@ import type {
   EditorDocument,
   Layer,
   LayerTransform,
+  TextSpec,
 } from '@/lib/document/types'
+import { FONT_FAMILIES } from '@/lib/text/fonts'
 import type { Bounds } from '@/lib/geometry/bbox'
 import { getImage, keepOnlyImages, putImage } from '@/lib/storage/idb'
 import type { VectorShape } from '@/lib/svg/parse'
@@ -21,7 +23,7 @@ const CANVAS_IMAGE_KEY = 'canvas:background'
 const SAVE_DELAY_MS = 600
 
 type StoredSource =
-  | { kind: 'vector'; shapes: VectorShape[]; bounds: Bounds }
+  | { kind: 'vector'; shapes: VectorShape[]; bounds: Bounds; text?: TextSpec }
   | { kind: 'raster'; width: number; height: number; scaledDown: boolean; imageKey: string }
 
 interface StoredLayer {
@@ -89,7 +91,12 @@ export function serializeDocument(document: EditorDocument): StoredDocument {
       fillOverride: layer.fillOverride,
       source:
         layer.source.kind === 'vector'
-          ? { kind: 'vector', shapes: layer.source.shapes, bounds: layer.source.bounds }
+          ? {
+              kind: 'vector',
+              shapes: layer.source.shapes,
+              bounds: layer.source.bounds,
+              ...(layer.source.text ? { text: layer.source.text } : {}),
+            }
           : {
               kind: 'raster',
               width: layer.source.width,
@@ -141,6 +148,14 @@ function restoreWarps(stored: StoredLayer): WarpEffect[] {
   return [{ ...restoreWarp(stored.warp), id: nextWarpEffectId(), enabled: true }]
 }
 
+/** 저장본의 글자 정보를 확인한다. 알아볼 수 없으면 버려, 일반 벡터 레이어로 되살린다. */
+function restoreText(value: unknown): TextSpec | undefined {
+  const text = value as TextSpec | undefined
+  if (!text || typeof text.content !== 'string' || !Number.isFinite(text.weight)) return undefined
+  if (!FONT_FAMILIES.some((family) => family.id === text.family)) return undefined
+  return { content: text.content, family: text.family, weight: text.weight }
+}
+
 function restoreLayer(stored: StoredLayer, images: RestoredImages): Layer | null {
   if (!stored || typeof stored.id !== 'string' || !stored.source) return null
   if (!isValidTransform(stored.transform)) return null
@@ -159,9 +174,15 @@ function restoreLayer(stored: StoredLayer, images: RestoredImages): Layer | null
 
   if (stored.source.kind === 'vector') {
     if (!Array.isArray(stored.source.shapes) || !stored.source.bounds) return null
+    const text = restoreText(stored.source.text)
     return {
       ...base,
-      source: { kind: 'vector', shapes: stored.source.shapes, bounds: stored.source.bounds },
+      source: {
+        kind: 'vector',
+        shapes: stored.source.shapes,
+        bounds: stored.source.bounds,
+        ...(text ? { text } : {}),
+      },
     }
   }
 

@@ -6,6 +6,7 @@ import { ColorField } from '@/components/editor/ColorField'
 import { NumberField } from '@/components/editor/NumberField'
 import { PanelSection } from '@/components/editor/PanelSection'
 import { SliderField } from '@/components/editor/SliderField'
+import { TextSection } from '@/components/editor/TextSection'
 import { WarpStackSection } from '@/components/editor/WarpStackSection'
 import { Text } from '@/components/ui/Text'
 import { glyphCountOf } from '@/lib/render/letterSpacing'
@@ -102,6 +103,10 @@ export function InspectorPanel() {
 
       {layer && (
         <>
+          {layer.source.kind === 'vector' && layer.source.text && (
+            <TextSection key={layer.id} layer={layer} text={layer.source.text} />
+          )}
+
           <PanelSection title="위치">
             <NumberField
               label="X"
@@ -136,7 +141,9 @@ export function InspectorPanel() {
                   </button>
                 )}
                 <Text variant="caption12" color="text-fg-tertiary">
-                  {layer.fillOverride === null
+                  {layer.source.text
+                    ? '입력한 글자 전체가 이 색으로 칠해집니다.'
+                    : layer.fillOverride === null
                     ? '지금은 가져온 SVG의 색을 그대로 쓰고 있습니다. 색을 고르면 글자 전체가 그 색으로 칠해집니다.'
                     : '가져온 SVG에 여러 색이 있었다면 모두 이 색으로 덮입니다.'}
                 </Text>
@@ -163,10 +170,12 @@ export function InspectorPanel() {
                   value={layer.letterSpacing}
                   onChange={(value) => setLetterSpacing(layer.id, value)}
                 />
-                <Text variant="caption12" color="text-fg-tertiary">
-                  {glyphCountOf(layer.source.shapes)}개의 글자로 나뉘었습니다. 숫자가 실제와 다르면
-                  글자끼리 겹쳐 있는 것이니, 디자인 툴에서 자간을 조금 벌려 다시 내보내 주세요.
-                </Text>
+                {!layer.source.text && (
+                  <Text variant="caption12" color="text-fg-tertiary">
+                    {glyphCountOf(layer.source.shapes)}개의 글자로 나뉘었습니다. 숫자가 실제와 다르면
+                    글자끼리 겹쳐 있는 것이니, 디자인 툴에서 자간을 조금 벌려 다시 내보내 주세요.
+                  </Text>
+                )}
               </>
             ) : (
               <Text variant="caption12" color="text-fg-tertiary">

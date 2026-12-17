@@ -873,3 +873,38 @@ describe('레이어 잠금', () => {
     expect(store().document.layers[0].locked).toBe(false)
   })
 })
+
+describe('글자 레이어 고치기', () => {
+  const outline = (width: number) => ({
+    shapes: [],
+    bounds: { minX: 0, minY: 0, maxX: width, maxY: 40 },
+  })
+
+  it('글자를 바꾸면 윤곽선과 이름이 함께 바뀌고, 한 번에 되돌릴 수 있다', () => {
+    const layer = fakeLayer('AB')
+    if (layer.source.kind !== 'vector') throw new Error('vector expected')
+    layer.source.text = { content: 'AB', family: 'godskin', weight: 900 }
+    store().addLayers([layer])
+
+    store().setLayerText(layer.id, { content: 'ABC', family: 'godskin', weight: 900 }, outline(300))
+    store().setLayerText(layer.id, { content: 'ABCD', family: 'godskin', weight: 900 }, outline(400))
+
+    const changed = store().document.layers[0]
+    expect(changed.name).toBe('ABCD')
+    expect(changed.source.kind === 'vector' && changed.source.bounds.maxX).toBe(400)
+    expect(changed.warps).toEqual(layer.warps)
+
+    // 이어서 친 글자는 한 단계로 묶인다
+    store().undo()
+    expect(store().document.layers[0].name).toBe('AB')
+  })
+
+  it('이름을 따로 고쳤다면 글자를 바꿔도 이름은 그대로 둔다', () => {
+    const layer = fakeLayer('내 제목')
+    if (layer.source.kind !== 'vector') throw new Error('vector expected')
+    layer.source.text = { content: 'AB', family: 'godskin', weight: 900 }
+    store().addLayers([layer])
+    store().setLayerText(layer.id, { content: 'XY', family: 'godskin', weight: 900 }, outline(200))
+    expect(store().document.layers[0].name).toBe('내 제목')
+  })
+})

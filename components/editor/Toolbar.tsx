@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { ExportDialog } from '@/components/editor/ExportDialog'
 import { Text } from '@/components/ui/Text'
 import { useFileImport } from '@/hooks/useFileImport'
+import { useAddTextLayer } from '@/hooks/useAddTextLayer'
 import { supportedImportLabel } from '@/lib/document/importFiles'
 import { useEditorStore } from '@/store/editorStore'
 
@@ -11,6 +12,7 @@ export function Toolbar() {
   const inputRef = useRef<HTMLInputElement>(null)
   const { importFileList, importing } = useFileImport()
   const [exportOpen, setExportOpen] = useState(false)
+  const { addTextLayer, adding } = useAddTextLayer()
   const undo = useEditorStore((state) => state.undo)
   const redo = useEditorStore((state) => state.redo)
   const canUndo = useEditorStore((state) => state.past.length > 0)
@@ -27,6 +29,16 @@ export function Toolbar() {
         >
           <Text variant="ui13" as="span">
             {importing ? '가져오는 중…' : '+ 가져오기'}
+          </Text>
+        </button>
+        <button
+          type="button"
+          onClick={() => void addTextLayer()}
+          disabled={adding}
+          className="rounded-md border border-border px-3 py-1.5 hover:bg-surface-minimal disabled:opacity-50"
+        >
+          <Text variant="ui13" as="span">
+            {adding ? '폰트 불러오는 중…' : '+ 텍스트'}
           </Text>
         </button>
         <Text variant="caption12" as="span" color="text-fg-tertiary">

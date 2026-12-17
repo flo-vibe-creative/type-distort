@@ -1,5 +1,6 @@
 import type { Bounds } from '@/lib/geometry/bbox'
 import type { VectorShape } from '@/lib/svg/parse'
+import type { FontFamily } from '@/lib/text/fonts'
 import type { WarpEffect } from '@/lib/warp/stack'
 
 /** 왜곡과 별개인 레이어의 배치 값 */
@@ -14,11 +15,20 @@ export interface LayerTransform {
   rotation: number
 }
 
+/** 툴 안에서 직접 입력한 글자 — 이 값으로 언제든 윤곽선을 다시 만든다 */
+export interface TextSpec {
+  content: string
+  family: FontFamily
+  weight: number
+}
+
 export interface VectorLayerSource {
   kind: 'vector'
   shapes: VectorShape[]
   /** 도형이 실제로 차지하는 범위. 왜곡의 기준 영역이 된다. */
   bounds: Bounds
+  /** 직접 입력한 글자 레이어일 때만 있다. 가져온 SVG에는 없다. */
+  text?: TextSpec
 }
 
 export interface RasterLayerSource {

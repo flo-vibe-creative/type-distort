@@ -32,7 +32,11 @@ function analyze(shapes: readonly VectorShape[]): GlyphAnalysis {
   if (cached) return cached
 
   const perShapeGroups = shapes.map((shape) => splitSubpaths(shape.commands))
-  const glyphOf = groupIntoGlyphs(perShapeGroups.flat())
+  // 글자 번호를 알고 있으면 그대로 쓴다 — 커닝으로 글자끼리 겹쳐도 따로 움직인다
+  const known = shapes.length > 0 && shapes.every((shape) => Number.isInteger(shape.glyph))
+  const glyphOf = known
+    ? perShapeGroups.flatMap((groups, index) => groups.map(() => shapes[index].glyph as number))
+    : groupIntoGlyphs(perShapeGroups.flat())
   const glyphCount = glyphOf.length === 0 ? 0 : Math.max(...glyphOf) + 1
 
   const analysis = { perShapeGroups, glyphOf, glyphCount }
