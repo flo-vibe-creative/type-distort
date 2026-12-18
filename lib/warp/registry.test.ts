@@ -6,7 +6,7 @@ const ctx = { width: 320, height: 180 }
 
 describe('왜곡 효과 목록', () => {
   it('등록된 효과가 모두 목록에 있다', () => {
-    expect(WARP_TYPES).toEqual(['arc', 'mesh', 'perspective', 'bulge', 'fan', 'accordion'])
+    expect(WARP_TYPES).toEqual(['arc', 'mesh', 'perspective', 'bulge', 'fan', 'accordion', 'chevron'])
     WARP_TYPES.forEach((type) => {
       expect(WARP_EFFECTS[type].label).toBeTruthy()
     })

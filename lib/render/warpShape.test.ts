@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toleranceForZoom, warpCommandsToPathData, warpPointsOf } from '@/lib/render/warpShape'
 import { parsePathData } from '@/lib/svg/pathData'
-import { createWarp } from '@/lib/warp/registry'
+import { applyWarp, createWarp } from '@/lib/warp/registry'
 
 const bounds = { minX: 20, minY: 10, maxX: 120, maxY: 60 }
 const square = parsePathData('M 20 10 L 120 10 L 120 60 L 20 60 Z')
@@ -36,9 +36,10 @@ describe('warpCommandsToPathData', () => {
     warp.params.angle = 120
     const points = warpPointsOf(square, bounds, [warp], 0.1).flatMap((s) => s.points)
     const left = points[0]
-    const right = points.find((p) => p.x > left.x + 50)
-    expect(right).toBeDefined()
-    expect(right!.y).toBeCloseTo(left.y, 6)
+    const right = applyWarp(warp, 1, 0, { width: 100, height: 50 })
+    // 양 끝은 같은 높이, 그 사이 윗변은 곧은 선이어도 쪼개져 위로 솟는다
+    expect(right.y).toBeCloseTo(left.y, 6)
+    expect(points.some((p) => p.x > left.x && p.x < right.x && p.y < left.y - 5)).toBe(true)
   })
 })
 
@@ -57,5 +58,25 @@ describe('toleranceForZoom', () => {
 
   it('아무리 확대해도 한없이 잘게 쪼개지 않는다', () => {
     expect(toleranceForZoom(10000, 10000, false)).toBeGreaterThan(0)
+  })
+})
+
+describe('곧은 선의 왜곡', () => {
+  it('양 끝점만 있는 세로 획도 접힘선에서 꺾인다', () => {
+    const warp = createWarp('chevron')
+    if (warp.type !== 'chevron') throw new Error('chevron 여야 한다')
+    warp.params.amount = 0.5
+    // 왼쪽 가장자리에 붙은 세로 막대 (위아래 끝점뿐)
+    const bar = parsePathData('M 20 10 L 30 10 L 30 60 L 20 60 Z')
+    const points = warpPointsOf(bar, bounds, [warp], 0.1).flatMap((s) => s.points)
+    const atFold = points.filter((p) => Math.abs(p.y - 25) < 0.01)
+    // 접힘선 높이에 점이 생기고, 가운데 쪽으로 밀려 있다
+    expect(atFold.length).toBeGreaterThan(0)
+    expect(Math.min(...atFold.map((p) => p.x))).toBeCloseTo(25, 6)
+  })
+
+  it('왜곡이 없으면 점이 늘지 않는다', () => {
+    const points = warpPointsOf(square, bounds, [createWarp('chevron')], 0.1)[0].points
+    expect(points).toHaveLength(4)
   })
 })

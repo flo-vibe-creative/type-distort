@@ -3,6 +3,7 @@
 import type { Layer } from '@/lib/document/types'
 import { localToCanvas } from '@/lib/render/layerFrame'
 import { warpDomainSize } from '@/lib/render/layerSource'
+import { chevronAxis } from '@/lib/warp/chevron'
 import { accordionFolds } from '@/lib/warp/accordion'
 import { bulgeGeometry } from '@/lib/warp/bulge'
 import { MESH_SIZE } from '@/lib/warp/mesh'
@@ -136,7 +137,7 @@ function GuideLines({
     )
   }
 
-  if (warp.type === 'fan' || warp.type === 'accordion') {
+  if (warp.type === 'fan' || warp.type === 'accordion' || warp.type === 'chevron') {
     // 원본 사각형이 어떤 모양으로 변했는지 테두리로 보여 준다
     const edge = (from: Point, to: Point) =>
       Array.from({ length: EDGE_SAMPLES }, (_, step) => {
@@ -159,6 +160,16 @@ function GuideLines({
     const outline = corners.flatMap((corner, index) =>
       edge(corner, corners[(index + 1) % corners.length])
     )
+    if (warp.type === 'chevron') {
+      // 꺾이는 자리를 접힘선으로 보여 준다
+      const axis = chevronAxis(warp.params)
+      return (
+        <>
+          {dashedLine([...outline, outline[0]], warp.type)}
+          {dashedLine(edge({ x: 0, y: axis }, { x: 1, y: axis }), 'chevron-axis')}
+        </>
+      )
+    }
     if (warp.type !== 'accordion') {
       return dashedLine([...outline, outline[0]], warp.type)
     }

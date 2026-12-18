@@ -2,6 +2,13 @@ import type { AccordionParams } from '@/lib/warp/accordion'
 import type { ArcParams } from '@/lib/warp/arc'
 import { accordionFolds } from '@/lib/warp/accordion'
 import { bulgeGeometry, clampPeak } from '@/lib/warp/bulge'
+import {
+  CHEVRON_AMOUNT_MAX,
+  CHEVRON_AMOUNT_MIN,
+  CHEVRON_AXIS_MAX,
+  CHEVRON_AXIS_MIN,
+  chevronAxis,
+} from '@/lib/warp/chevron'
 import { MESH_SIZE } from '@/lib/warp/mesh'
 import { applyWarp, type WarpState } from '@/lib/warp/registry'
 import type { Point, WarpContext, WarpType } from '@/lib/warp/types'
@@ -70,6 +77,15 @@ export function warpHandles(warp: WarpState, size: WarpContext): WarpHandle[] {
           role: 'anchor',
         },
       ]
+
+    // 접힘선의 양 끝 — 가장 많이 꺾이는 자리
+    case 'chevron': {
+      const axis = chevronAxis(warp.params)
+      return [
+        { id: 'chevron-left', local: applyWarp(warp, 0, axis, size), role: 'anchor' },
+        { id: 'chevron-right', local: applyWarp(warp, 1, axis, size), role: 'anchor' },
+      ]
+    }
 
     // 접히는 자리마다 기준점이 하나씩 (판 수보다 하나 많다)
     case 'accordion':
@@ -178,6 +194,17 @@ export function dragWarpHandle(
       return {
         centerX: clamp(localPoint.x / size.width),
         centerY: clamp(localPoint.y / size.height),
+      }
+    }
+
+    // 가운데 쪽으로 끌면 더 꺾이고, 위아래로 끌면 접힘선이 옮겨진다
+    case 'chevron': {
+      if (handleId !== 'chevron-left' && handleId !== 'chevron-right') return null
+      const fromEdge = handleId === 'chevron-left' ? localPoint.x : size.width - localPoint.x
+      const amount = (2 * fromEdge) / size.width
+      return {
+        amount: Math.min(CHEVRON_AMOUNT_MAX, Math.max(CHEVRON_AMOUNT_MIN, amount)),
+        axis: Math.min(CHEVRON_AXIS_MAX, Math.max(CHEVRON_AXIS_MIN, localPoint.y / size.height)),
       }
     }
 

@@ -408,3 +408,27 @@ describe('아코디언 핸들', () => {
     expect(folds[2]).toEqual({ x: 1, y: 0.75 })
   })
 })
+
+describe('꺾임 핸들', () => {
+  const size = { width: 600, height: 100 }
+
+  it('접힘선 양 끝에 기준점이 놓이고, 끌면 포인터를 그대로 따라온다', () => {
+    const warp = createWarp('chevron')
+    expect(warpHandles(warp, size).map((h) => h.id)).toEqual(['chevron-left', 'chevron-right'])
+    for (const [id, target] of [
+      ['chevron-left', { x: 120, y: 30 }],
+      ['chevron-right', { x: 480, y: 70 }],
+    ] as const) {
+      const patch = dragWarpHandle(warp, size, id, target)!
+      const moved = { ...warp, params: { ...warp.params, ...patch } } as typeof warp
+      const handle = warpHandles(moved, size).find((h) => h.id === id)!
+      expect(handle.local.x).toBeCloseTo(target.x, 6)
+      expect(handle.local.y).toBeCloseTo(target.y, 6)
+    }
+  })
+
+  it('접힘선은 위아래 끝에 붙지 않고, 꺾임 정도에는 한계가 있다', () => {
+    const patch = dragWarpHandle(createWarp('chevron'), size, 'chevron-left', { x: 500, y: -40 })
+    expect(patch).toMatchObject({ axis: 0.05, amount: 0.9 })
+  })
+})

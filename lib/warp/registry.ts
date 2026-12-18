@@ -4,6 +4,7 @@ import {
   warpAccordion,
   type AccordionParams,
 } from '@/lib/warp/accordion'
+import { CHEVRON_DEFAULT, warpChevron, type ChevronParams } from '@/lib/warp/chevron'
 import { BULGE_DEFAULT, warpBulge, type BulgeParams } from '@/lib/warp/bulge'
 import { FAN_DEFAULT, warpFan, type FanParams } from '@/lib/warp/fan'
 import { MESH_DEFAULT, warpMesh, type MeshParams } from '@/lib/warp/mesh'
@@ -41,6 +42,7 @@ export type WarpState =
   | { type: 'bulge'; params: BulgeParams }
   | { type: 'fan'; params: FanParams }
   | { type: 'accordion'; params: AccordionParams }
+  | { type: 'chevron'; params: ChevronParams }
 
 export const WARP_TYPES: readonly WarpType[] = [
   'arc',
@@ -49,6 +51,7 @@ export const WARP_TYPES: readonly WarpType[] = [
   'bulge',
   'fan',
   'accordion',
+  'chevron',
 ]
 
 export const WARP_EFFECTS: Record<WarpType, WarpEffectMeta> = {
@@ -113,6 +116,21 @@ export const WARP_EFFECTS: Record<WarpType, WarpEffectMeta> = {
       { key: 'squeeze', label: '눌림', min: -1, max: 1, step: 0.01 },
     ],
   },
+  chevron: {
+    label: '꺾임',
+    sliders: [
+      { key: 'amount', label: '꺾임 정도', min: -1, max: 0.9, step: 0.01 },
+      {
+        key: 'axis',
+        label: '접힘선 위치',
+        min: 0.05,
+        max: 0.95,
+        step: 0.01,
+        unit: '%',
+        displayScale: 100,
+      },
+    ],
+  },
 }
 
 /** 기본 파라미터를 복제해 새 왜곡 상태를 만든다 (효과끼리 값이 섞이지 않도록) */
@@ -133,6 +151,8 @@ export function createWarp(type: WarpType): WarpState {
       return { type: 'fan', params: { ...FAN_DEFAULT } }
     case 'accordion':
       return { type: 'accordion', params: { ...ACCORDION_DEFAULT } }
+    case 'chevron':
+      return { type: 'chevron', params: { ...CHEVRON_DEFAULT } }
   }
 }
 
@@ -151,5 +171,7 @@ export function applyWarp(warp: WarpState, u: number, v: number, ctx: WarpContex
       return warpFan(u, v, warp.params, ctx)
     case 'accordion':
       return warpAccordion(u, v, warp.params, ctx)
+    case 'chevron':
+      return warpChevron(u, v, warp.params, ctx)
   }
 }
