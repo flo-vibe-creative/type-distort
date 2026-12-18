@@ -5,7 +5,6 @@ import { ExportDialog } from '@/components/editor/ExportDialog'
 import { Text } from '@/components/ui/Text'
 import { useFileImport } from '@/hooks/useFileImport'
 import { useAddTextLayer } from '@/hooks/useAddTextLayer'
-import { supportedImportLabel } from '@/lib/document/importFiles'
 import { useEditorStore } from '@/store/editorStore'
 
 export function Toolbar() {
@@ -23,27 +22,24 @@ export function Toolbar() {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={importing}
-          className="rounded-md border border-border px-3 py-1.5 hover:bg-surface-minimal disabled:opacity-50"
+          onClick={() => void addTextLayer()}
+          disabled={adding}
+          className="rounded-md bg-blue-800 px-3 py-1.5 hover:bg-blue-900 disabled:opacity-50"
         >
-          <Text variant="ui13" as="span">
-            {importing ? '가져오는 중…' : '+ 가져오기'}
+          <Text variant="ui13" as="span" color="text-fg-inverse">
+            {adding ? '폰트 불러오는 중…' : '+ 텍스트'}
           </Text>
         </button>
         <button
           type="button"
-          onClick={() => void addTextLayer()}
-          disabled={adding}
-          className="rounded-md border border-border px-3 py-1.5 hover:bg-surface-minimal disabled:opacity-50"
+          onClick={() => inputRef.current?.click()}
+          disabled={importing}
+          className="rounded-md bg-blue-800 px-3 py-1.5 hover:bg-blue-900 disabled:opacity-50"
         >
-          <Text variant="ui13" as="span">
-            {adding ? '폰트 불러오는 중…' : '+ 텍스트'}
+          <Text variant="ui13" as="span" color="text-fg-inverse">
+            {importing ? '가져오는 중…' : '+ 가져오기'}
           </Text>
         </button>
-        <Text variant="caption12" as="span" color="text-fg-tertiary">
-          {supportedImportLabel}
-        </Text>
         <input
           ref={inputRef}
           type="file"
