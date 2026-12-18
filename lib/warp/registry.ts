@@ -56,7 +56,7 @@ export const WARP_TYPES: readonly WarpType[] = [
 
 export const WARP_EFFECTS: Record<WarpType, WarpEffectMeta> = {
   arc: {
-    label: '아크 / 링',
+    label: '아치',
     sliders: [
       { key: 'angle', label: '각도', min: -360, max: 360, step: 1, unit: '°' },
       {
@@ -82,15 +82,15 @@ export const WARP_EFFECTS: Record<WarpType, WarpEffectMeta> = {
     ],
   },
   mesh: {
-    label: '자유 메쉬',
+    label: '자유 변형',
     sliders: [],
   },
   perspective: {
-    label: '퍼스펙티브',
+    label: '원근',
     sliders: [],
   },
   bulge: {
-    label: '볼록 / 웨이브',
+    label: '부풀리기',
     sliders: [
       { key: 'strength', label: '세기', min: -1, max: 1, step: 0.01 },
       { key: 'radius', label: '반경', min: 0.05, max: 2, step: 0.01 },
@@ -98,7 +98,7 @@ export const WARP_EFFECTS: Record<WarpType, WarpEffectMeta> = {
     ],
   },
   fan: {
-    label: '사다리꼴 / 부채꼴',
+    label: '사다리꼴',
     sliders: [
       { key: 'topBend', label: '윗선 휨', min: -1, max: 1, step: 0.01 },
       { key: 'bottomBend', label: '아랫선 휨', min: -1, max: 1, step: 0.01 },
@@ -109,7 +109,7 @@ export const WARP_EFFECTS: Record<WarpType, WarpEffectMeta> = {
     ],
   },
   accordion: {
-    label: '접힌 띠 / 아코디언',
+    label: '아코디언',
     sliders: [
       { key: 'panels', label: '판 수', min: 2, max: 8, step: 1 },
       { key: 'offset', label: '어긋남', min: -1, max: 1, step: 0.01 },
